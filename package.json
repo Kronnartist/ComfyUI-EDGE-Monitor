@@ -1,0 +1,12 @@
+{
+  "name": "comfyui-edge-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Read-only ComfyUI progress and GPU dashboard for the Corsair XENEON EDGE.",
+  "engines": { "node": ">=22.4.0" },
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node test.cjs",
+    "test:themes": "node check-themes.cjs"
+  }
+}

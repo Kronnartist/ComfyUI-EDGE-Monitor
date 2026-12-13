@@ -1,0 +1,124 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width">
+<title>EDGE // Night Shift</title>
+<style>
+*{box-sizing:border-box}body{--y:#fbed26;--c:#47f7ff;--r:#ff5263;--m:#a3b4c3;background:linear-gradient(105deg,#150e19,transparent 48%,#07171e),#080a10;color:#eff7ff;margin:0;font: bold 3.3vh Consolas,monospace;text-transform:uppercase;font-variant-numeric:tabular-nums;padding:3vh 4vh;overflow:hidden}
+header,footer,article,h2,.row{display:flex;align-items:center;justify-content:space-between;gap:2vh}
+header{height:11vh;border-bottom:.3vh solid #743442;padding-bottom:2vh}
+.logo{background:var(--y);color:#09090c;font:italic 1000 5vh 'Arial Black',Arial;letter-spacing:-.3vh;padding:0 7vh 0 2vh;clip-path:polygon(0 0,100% 0,calc(100% - 5vh) 100%,0 100%)}
+.logo:before{content:"";display:inline-block;background:repeating-linear-gradient(90deg,black 0 1vh,transparent 1vh 1.6vh);width:5vh;height:3.5vh;transform:skew(-24deg);margin-right:1vh}
+#status{color:var(--c);margin-right:auto}#status:before{content:"◆ ";font-size:3vh}
+button{font:inherit;text-transform:uppercase;background:#381925;border:1px solid var(--r);color:var(--r);padding:2vh 3vh;cursor:pointer}
+main{height:72vh;display:grid;grid-template-columns:1.12fr 1fr 1.06fr;gap:4vh;margin:2vh 0}
+section{display:flex;flex-direction:column;justify-content:space-between;min-width:0;padding:2vh 3vh 3vh;background:linear-gradient(115deg,#1b1825aa,#0c121caa);border-top:.55vh solid var(--r);border-left:1px solid #66303d;position:relative;clip-path:polygon(0 0,96% 0,100% 6%,100% 96%,97% 100%,0 100%)}
+section:after{content:'';position:absolute;bottom:0;left:0;width:18%;height:.6vh;background:var(--r)}
+h2{margin:0;font-size:3.5vh;color:var(--r);letter-spacing:.14em}
+h2:after{content:'';height:1.5vh;flex:1;background:repeating-linear-gradient(120deg,#8f3546 0 .7vh,transparent .7vh 1.3vh)}
+small{color:var(--m);font-size:3.1vh;display:block;letter-spacing:.05em}
+strong{font:700 5.2vh Consolas,monospace;white-space:nowrap}
+.dial{position:relative;width:45vh;height:45vh;flex:none;display:grid;place-content:center;text-align:center}
+.dial svg{position:absolute;width:100%;height:100%}
+#percent,#rate{font:bold 11vh Arial;letter-spacing:-.65vh;color:var(--y)}
+#rate{color:var(--c);font-size:12vh}
+ #unit{text-transform:none;color:var(--c);font-size:4vh}
+#progress{transition:stroke-dasharray .4s}
+#node,#gpu{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:4.4vh;color:var(--y)}
+#node{max-width:75%}
+.stack{flex:1;display:grid;gap:4vh}
+.plot{height:19vh;background:linear-gradient(#21424b66 1px,transparent 1px),linear-gradient(90deg,#21424b66 1px,transparent 1px);background-size:10% 25%;border-bottom:1px solid #337782;width:100%;color:var(--c)}
+svg.plot:has(#gpuPlot){height:9vh;color:var(--r)}
+.track{height:2.3vh;background:#263542;mask:repeating-linear-gradient(90deg,black 0 1.7%,transparent 1.7% 2%)}
+i{display:block;height:100%;background:var(--c)}
+#loadBar{background:var(--r)}
+footer{height:7vh;border-top:1px solid #803543;padding-top:1.6vh;color:var(--m)}
+span{color:#f5f8fa}#failed{color:var(--r)}#completed,#queue{color:var(--y)}
+</style><link rel="stylesheet" href="themes.css">
+<header><div class="logo">EDGE</div> COMFYUI // <div id="status">Connecting</div><span id="demo"></span><div>Queue <span id="queue">—</span></div><button id="themes" aria-label="Select dashboard theme">Themes</button><button id="full">⛶ Full screen</button></header>
+<main>
+<section><h2>01 / Execution</h2>
+<article><small>Node</small><div id="node"></div></article>
+<div class="row"><div class="dial">
+<svg viewBox="0 0 100 100" fill="none">
+<circle cx="50" cy="50" r="49" stroke="#8d414c" stroke-width="1" pathLength="120" stroke-dasharray=".3 .7"/>
+<circle cx="50" cy="50" r="43" stroke="#39343a" stroke-width="7"/>
+<circle id="progress" cx="50" cy="50" r="43" stroke="#fbed26" stroke-width="7" transform="rotate(-90 50 50)" pathLength="100" stroke-dasharray="0 100"/>
+<circle cx="50" cy="50" r="43" stroke="#10121c" stroke-width="8" pathLength="100" stroke-dasharray=".42 1.58" transform="rotate(-90 50 50)"/>
+<circle cx="50" cy="50" r="37" stroke="#805164" stroke-width=".5"/>
+</svg><div id="percent"></div><small>Progress</small></div>
+<div class="stack"><div><small>Step</small><strong id="steps"></strong></div><div><small>Node ETA</small><strong id="eta"></strong></div></div></div>
+<article><small>Job elapsed</small><strong id="elapsed"></strong></article></section>
+<section><h2>02 / Throughput</h2>
+<div><span id="rate"></span> <span id="unit"></span></div>
+<article><small>Speed history</small><small>60 s</small></article>
+<svg class="plot" viewBox="0 0 600 100" preserveAspectRatio="none"><polygon id="fill" fill="currentColor" opacity=".12"/><polyline id="speedPlot" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+<article><small id="result">Last run</small><strong id="duration"></strong></article>
+<article><small>Avg run</small><strong id="avg"></strong></article></section>
+<section><h2>03 / Hardware</h2><div id="gpu"></div>
+<article><small>GPU load</small><span id="load"></span></article><div class="track"><i id="loadBar"></i></div>
+<svg class="plot" viewBox="0 0 600 100" preserveAspectRatio="none"><polyline id="gpuPlot" fill="none" stroke="currentColor" stroke-width="5"/></svg>
+<article><small>VRAM</small><span id="vram"></span></article><div class="track"><i id="vramBar"></i></div>
+<article><div><small>Temp</small><strong id="temp"></strong></div><div><small>Power</small><strong id="power"></strong></div></article>
+<article><small>System RAM</small><span id="ram"></span></article></section></main>
+<footer>Session // <div>Completed <span id="completed"></span></div><div>Failed <span id="failed"></span></div><div>Peak VRAM <span id="peak"></span></div><span id="clock"></span></footer>
+<script>
+
+const $=id=>document.getElementById(id);
+const put=(id,v)=>$(id).textContent=v??'—';
+const bar=(id,v)=>$(id).style.width=Math.min(100,Math.max(0,v||0))+'%';
+const time=ms=>ms==null?'—':[Math.floor(ms/3600000),Math.floor(ms/60000)%60,Math.floor(ms/1000)%60].map(v=>String(v).padStart(2,'0')).join(':');
+const metric=(v,u)=>v==null?'—':Math.round(v)+u;
+const memory=(used,total)=>total?(used/1024).toFixed(1)+' / '+(total/1024).toFixed(1)+' GiB':'—';
+const historyData=[];
+let peak=0;
+function plot(id,index,max){
+ const end=historyData.at(-1)[0];
+ const points=historyData.map(row=>[600-(end-row[0])/100,96-92*row[index]/max]);
+ $(id).setAttribute('points',points.join(' '));
+ if(index===1)$('fill').setAttribute('points',points[0][0]+',100 '+points.join(' ')+' 600,100');
+}
+function draw(s){
+ const now=Date.now();
+ peak=Math.max(peak,s.gpu?.used||0);
+ put('peak',peak?(peak/1024).toFixed(1)+' GiB':null);
+ put('clock',new Date(now).toTimeString().slice(0,8));
+ put('completed',s.completed);put('failed',s.failed);put('avg',time(s.average));
+ historyData.push([now,s.rate||0,s.gpu?.load||0]);
+ while(historyData[0][0]<now-60000)historyData.shift();
+ plot('speedPlot',1,Math.max(.001,...historyData.map(row=>row[1]))*1.1);
+ plot('gpuPlot',2,100);
+ const g=s.gpu||{},r=s.rate,p=s.max?100*s.value/s.max:null;
+ put('status',!s.backend?'ComfyUI offline':!s.live?'Waiting for live events':s.running?'Running':'Idle');
+ put('queue',s.pending);
+ put('node',s.node||(s.running?'Waiting for node':'—'));
+ put('percent',p==null?'—':Math.floor(p)+'%');
+ $('progress').style.strokeDasharray=(p||0)+' 100';
+ put('steps',s.max?s.value+' / '+s.max:null);
+ put('elapsed',time(s.elapsed));
+ put('rate',r?(r>=1?r:1/r).toFixed(2):null);
+ put('unit',!r?'':r>=1?'it/s':'s/it');
+ put('eta',time(r?1000*(s.max-s.value)/r:null));
+ put('result',s.result||'Last run');
+ put('duration',time(s.duration));
+ put('gpu',g.name||'GPU unavailable');
+ put('load',metric(g.load,'%'));bar('loadBar',g.load);
+ put('vram',memory(g.used,g.total));bar('vramBar',100*g.used/g.total);
+ put('temp',metric(g.temp,'°C'));put('power',metric(g.power,' W'));
+ put('ram',memory(s.ram/1048576,s.memory/1048576));
+}
+async function poll(){
+ try{draw(await (await fetch('/status',{signal:AbortSignal.timeout(2500)})).json())}
+ catch{draw({});put('status','Monitor disconnected')}
+ setTimeout(poll,500)
+}
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+document.onfullscreenchange=()=>put('full',document.fullscreenElement?'Exit full screen':'⛶ Full screen');
+put('demo','[ Simulation ]');
+for(let i=120;i>0;i--)historyData.push([Date.now()-500*i,i>97?0:.49+.035*Math.sin(i/4)+.028*Math.sin(i*3)-(i%31<3?.18:0),i>97?20+12*Math.sin(i):94+4*Math.sin(i/3)-(i%43<4?39:0)]);
+function simulate(){
+ const t=performance.now()/1000,step=1+(19+Math.floor(t/1.85))%30;
+ draw({backend:true,live:true,running:true,pending:4,node:'KSampler',value:step,max:30,elapsed:12000+step*1850,rate:1/(1.85+.06*Math.sin(t)),result:'Completed',duration:69000,average:72500,completed:12+Math.floor((19+t/1.85)/30),failed:0,gpu:{name:'NVIDIA GeForce RTX 5090',load:Math.round(96+3*Math.cos(t)),temp:67,used:25390,total:32607,power:Math.round(482+15*Math.sin(t))},ram:36500000000,memory:68052938752})
+}
+simulate();setInterval(simulate,500)
+</script>
+
+
+<dialog id="picker"><article>Display theme<button id="closePicker">Close ×</button></article><div id="choices"></div></dialog><script src="themes.js"></script>

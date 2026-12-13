@@ -1,0 +1,8 @@
+node_modules/
+*.log
+*.zip
+.env*
+*.tmp.html
+.vscode/
+.DS_Store
+Thumbs.db
