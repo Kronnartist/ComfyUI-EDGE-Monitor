@@ -2,7 +2,9 @@
 
 Watch a ComfyUI generation from a second screen while keeping your workflow open on the main display. Designed for the **Corsair XENEON EDGE** at 2560 × 720. Runs in a browser or an iCUE iFrame widget on the same Windows PC as ComfyUI.
 
-![Reactor layout with simulated ComfyUI progress and hardware readings](docs/iron.png)
+[![Cyberpunk dashboard with simulated progress, speed and GPU readings](docs/cyberpunk.png)](docs/cyberpunk.png)
+
+[Browse all 15 themes](#theme-gallery) · [Live setup](#live-setup-on-windows)
 
 ## Try it without installing anything
 
@@ -40,9 +42,23 @@ Remove the shortcut and sign out to stop automatic startup. For manual sessions 
 - **Session** counts jobs observed by the running monitor. Reloading the page resets chart history and peak VRAM. Restarting the server resets job counters.
 - **Desktop fallback** reads a local rolling log when WebSocket events only go to the submitting window. It shows generic stage labels and estimates elapsed time from queue timestamps. Queued time can affect this estimate. Nodes that emit neither events nor recognizable progress lines may only show Processing. Short jobs can finish between polls.
 
-![Pit wall layout with simulated readings](docs/f1.png)
+## Theme gallery
 
-![Sonar layout with simulated readings](docs/outpost.png)
+Cyberpunk is the default. Tap the theme name at the top of the dashboard to switch layouts. Select any screenshot below to view it at full size.
+
+[View all 15 themes in one shareable image](docs/themes.png)
+
+**Cyberpunk**<br>[![Cyberpunk dashboard](docs/cyberpunk.png)](docs/cyberpunk.png)
+
+| | |
+|---|---|
+| **Predator**<br>[![Predator dashboard](docs/hunter.png)](docs/hunter.png) | **AVP**<br>[![AVP dashboard](docs/outpost.png)](docs/outpost.png) |
+| **Orbital**<br>[![Orbital dashboard](docs/orbit.png)](docs/orbit.png) | **Synthwave**<br>[![Synthwave dashboard](docs/wave.png)](docs/wave.png) |
+| **Night watch**<br>[![Night watch dashboard](docs/quiet.png)](docs/quiet.png) | **Iron Man**<br>[![Iron Man dashboard](docs/iron.png)](docs/iron.png) |
+| **TRON**<br>[![TRON dashboard](docs/tron.png)](docs/tron.png) | **Fallout**<br>[![Fallout dashboard](docs/fallout.png)](docs/fallout.png) |
+| **Matrix**<br>[![Matrix dashboard](docs/matrix.png)](docs/matrix.png) | **Blade Runner**<br>[![Blade Runner dashboard](docs/blade.png)](docs/blade.png) |
+| **Nostromo**<br>[![Nostromo dashboard](docs/nostromo.png)](docs/nostromo.png) | **F1 Racing**<br>[![F1 Racing dashboard](docs/f1.png)](docs/f1.png) |
+| **Star Trek**<br>[![Star Trek dashboard](docs/trek.png)](docs/trek.png) | **Black Mesa**<br>[![Black Mesa dashboard](docs/mesa.png)](docs/mesa.png) |
 
 ## Troubleshooting
 
